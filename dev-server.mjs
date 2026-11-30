@@ -6,7 +6,7 @@ import { extname, join, normalize } from "node:path";
 import { handle } from "./lib/core.mjs";
 
 const root = join(process.cwd(), "public");
-const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon" };
+const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".json": "application/json", ".mp3": "audio/mpeg", ".mp4": "video/mp4" };
 
 http
   .createServer(async (req, res) => {

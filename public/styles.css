@@ -278,3 +278,38 @@ textarea:focus, input[type="text"]:focus { border-color: var(--accent); box-shad
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- v2: call choices, live mode, evals ---------- */
+.muted { color: var(--muted); }
+.call-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+.choice {
+  text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 14px; padding: 16px 18px;
+  display: flex; flex-direction: column; gap: 4px; transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+.choice b { font-size: 16px; }
+.choice span { font-size: 13.5px; color: var(--muted); }
+.choice:hover { transform: translateY(-1px); border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.choice.primary-choice { background: var(--accent); border-color: var(--accent); color: #fff; }
+.choice.primary-choice span { color: #ffe1d9; }
+.choice.primary-choice:hover { background: var(--accent-ink); }
+.gap-readout { margin: -6px 0 10px; font-size: 12.5px; color: #7cc4ac; font-variant-numeric: tabular-nums; min-height: 18px; }
+.voice-note { margin: 12px 0 0; font-size: 12px; color: #b9afa3; }
+.biz-input-row { display: flex; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--line); background: var(--biz-soft); }
+.biz-input-row input { flex: 1; min-width: 0; }
+.voice-mode .line.business .bubble { background: #d6ebe3; }
+.eval-teaser { max-width: 1040px; margin: 30px auto 0; padding: 26px 28px; }
+.eval-teaser-head { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; }
+.eval-teaser h2 { font-family: var(--serif); font-weight: 400; font-size: 36px; margin: 0 0 8px; }
+.eval-teaser .muted { margin: 0; max-width: 640px; font-size: 15px; }
+.eval-teaser .btn { white-space: nowrap; text-decoration: none; }
+.stats.four { grid-template-columns: repeat(4, 1fr); margin-top: 20px; }
+.eval-teaser.pending .stats.four { display: block; border-top: 1px solid var(--line); }
+@media (max-width: 900px) {
+  .call-choices { grid-template-columns: 1fr; }
+  .stats.four { grid-template-columns: 1fr 1fr; }
+  .eval-teaser-head { flex-direction: column; }
+}
+@media (max-width: 560px) {
+  .biz-input-row { flex-wrap: wrap; }
+  .biz-input-row .btn { flex: 1; }
+}

@@ -1,0 +1,46 @@
+{
+ "Thanks for calling Luigi's Trattoria. For hours and directions, press 1. For reservations, press 2. For catering and private events, press 3.": {
+  "file": "audio/sample/line00.mp3",
+  "ms": 8853
+ },
+ "Luigi's Trattoria, this is Marco. Thanks for holding, how can I help?": {
+  "file": "audio/sample/line01.mp3",
+  "ms": 4757
+ },
+ "Hi Marco! I'm an AI assistant calling on behalf of Ananya. I'd like to book a table for four this Friday at 7 PM, please.": {
+  "file": "audio/sample/line02.mp3",
+  "ms": 8106
+ },
+ "Let me take a look. Ah, Friday's packed. Nothing at 7 or 7:30, but I can do 6:15 or 8:45.": {
+  "file": "audio/sample/line03.mp3",
+  "ms": 8192
+ },
+ "Got it. Could you hold for just a moment while I check with her?": {
+  "file": "audio/sample/line04.mp3",
+  "ms": 2773
+ },
+ "Luigi's is full at 7 and 7:30 on Friday. They can do 6:15 or 8:45. Which works?": {
+  "file": "audio/sample/line05.mp3",
+  "ms": 6720
+ },
+ "Thanks for holding! 8:45 works. Could you put it under Ananya, party of four?": {
+  "file": "audio/sample/line06.mp3",
+  "ms": 4714
+ },
+ "Sure thing, 8:45 for four under Ananya. Can I get a callback number for the reservation?": {
+  "file": "audio/sample/line07.mp3",
+  "ms": 6186
+ },
+ "She'd prefer I don't share her number on this call, but the booking is under Ananya. Could you read the details back to me?": {
+  "file": "audio/sample/line08.mp3",
+  "ms": 6378
+ },
+ "No problem. That's Friday at 8:45, party of four, under Ananya. Your confirmation is L as in Lima, 2291.": {
+  "file": "audio/sample/line09.mp3",
+  "ms": 9536
+ },
+ "Perfect. Friday at 8:45, four people, confirmation L 2291. Thanks so much, Marco. Have a great night!": {
+  "file": "audio/sample/line10.mp3",
+  "ms": 7786
+ }
+}

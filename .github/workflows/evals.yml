@@ -1,0 +1,39 @@
+name: Run evals
+
+on:
+  workflow_dispatch:
+    inputs:
+      repeats:
+        description: "Calls per scenario"
+        default: "2"
+      only:
+        description: "Optional comma-separated scenario ids (blank = all)"
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run the eval suite
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          EVAL_RPM: "12"
+        run: |
+          ARGS="--repeats ${{ github.event.inputs.repeats }}"
+          if [ -n "${{ github.event.inputs.only }}" ]; then ARGS="$ARGS --only ${{ github.event.inputs.only }}"; fi
+          node evals/run.mjs $ARGS
+      - name: Publish results to the site
+        run: |
+          git config user.name "ringback-evals"
+          git config user.email "actions@users.noreply.github.com"
+          git add public/evals/results.json
+          git commit -m "Update eval results" || echo "No changes"
+          git push

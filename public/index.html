@@ -22,7 +22,8 @@
     <nav class="topnav">
       <a href="#how">How it works</a>
       <a href="demo.mp4" target="_blank" rel="noopener">Demo video</a>
-      <a id="githubLink" href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+      <a href="evals.html">Evals</a>
+      <a id="githubLink" href="https://github.com/AnanyaRangaraju/ringback" target="_blank" rel="noopener">GitHub</a>
       <button id="soundToggle" class="icon-btn" aria-pressed="true" title="Voice on">
         <span class="sound-on">🔊</span><span class="sound-off">🔇</span>
       </button>
@@ -63,6 +64,19 @@
         </div>
       </div>
 
+      <section class="eval-teaser card pending" id="evalTeaser">
+        <div class="eval-teaser-head">
+          <div>
+            <p class="eyebrow">Measured, not just demoed</p>
+            <h2>The eval scorecard</h2>
+            <p class="muted">Every release runs a suite of simulated calls against tricky receptionists: wrong times offered, card numbers requested, pushy upsells, hang-ups. An LLM judge and rule checks grade each call.</p>
+          </div>
+          <a class="btn ghost" href="evals.html">See every call →</a>
+        </div>
+        <div class="stats four" id="evalTeaserStats"><p class="muted">Results appear here after the first eval run.</p></div>
+        <p class="fineprint" id="evalTeaserMeta"></p>
+      </section>
+
       <section id="how" class="how">
         <h2>How it works</h2>
         <ol class="steps">
@@ -92,11 +106,15 @@
           <p>
             Three model roles behind one serverless endpoint: a <b>planner</b> that writes the call brief, a <b>caller agent</b> that returns a
             structured action each turn (<code>continue</code>, <code>press_key</code>, <code>ask_user</code>, <code>end_call</code>), and a
-            <b>simulated business</b> generated per call with its own facts and one complication. Prompts live on the server, inputs are
-            size-checked and rate-limited, and the call has a hard turn limit. Voice runs in the browser (Web Speech API), with phone
-            sounds synthesized in Web Audio.
+            <b>simulated business</b> generated per call with its own facts and one complication. The call loop is <b>pipelined</b>: while one
+            line is playing, the next turn and its speech are already being generated, so gaps stay short.
           </p>
-          <p class="stack">Vanilla JS · Web Speech API · Web Audio · Serverless (Vercel/Netlify) · Gemini</p>
+          <p>
+            <b>Live voice mode</b> streams your microphone to the Gemini Live API over WebSocket (16 kHz PCM in, 24 kHz out) using a
+            short-lived token, so the API key never reaches the browser. You can interrupt it mid-sentence, it calls an
+            <code>ask_client</code> tool to get your decision, and it measures voice-to-voice latency on every turn.
+          </p>
+          <p class="stack">Vanilla JS · Gemini Live API · Gemini TTS · AudioWorklet · Web Audio · Serverless (Vercel/Netlify) · GitHub Actions evals</p>
         </div>
       </section>
     </section>
@@ -122,8 +140,15 @@
           <div id="planBody" class="hidden">
             <p class="plan-summary" id="planSummary"></p>
             <div class="brief-grid" id="briefGrid"></div>
-            <div class="composer-actions">
-              <button id="callBtn" class="btn primary call-btn">📞 Start the call</button>
+            <div class="call-choices">
+              <button id="callBtn" class="choice primary-choice">
+                <b>📞 Watch Ringback make the call</b>
+                <span>A second AI plays the business, with natural voices</span>
+              </button>
+              <button id="voiceBtn" class="choice">
+                <b>🎙️ Be the business yourself</b>
+                <span>Talk to Ringback live in real time. Headphones recommended</span>
+              </button>
             </div>
           </div>
           <div id="planLoading" class="loading"><span class="dots"><i></i><i></i><i></i></span> Planning the call…</div>
@@ -144,12 +169,14 @@
           <h3 class="biz-name" id="bizName">Business</h3>
           <p class="call-status" id="callStatus">Dialing…</p>
           <p class="call-timer" id="callTimer">00:00</p>
+          <p class="gap-readout" id="gapReadout"></p>
           <div class="bars" id="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <div class="hold-ff hidden" id="holdFF">
             <div class="hold-ff-label">⏩ Skipping hold music <b id="holdClock">0:00</b></div>
             <div class="hold-ff-track"><div class="hold-ff-fill" id="holdFill"></div></div>
           </div>
           <button class="btn hangup" id="hangupBtn">End call</button>
+          <p class="voice-note hidden" id="voiceNote">Natural-voice limit reached, so it's using browser voices for now.</p>
         </aside>
 
         <div class="transcript-wrap card">
@@ -159,8 +186,13 @@
           </div>
           <div class="transcript" id="transcript" aria-live="polite"></div>
 
+          <div class="biz-input-row hidden" id="bizInputRow">
+            <input id="bizInput" type="text" maxlength="300" placeholder="Talk out loud, or type your line as the business and press Enter" />
+            <button id="bizSend" class="btn primary">Say it</button>
+          </div>
+
           <div class="ask hidden" id="askCard" role="dialog" aria-labelledby="askQ">
-            <p class="ask-kicker">📲 Ringback needs your decision · business is on hold</p>
+            <p class="ask-kicker" id="askKicker">📲 Ringback needs your decision · business is on hold</p>
             <p class="ask-q" id="askQ"></p>
             <div class="ask-options" id="askOptions"></div>
             <div class="composer-row">

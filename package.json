@@ -6,7 +6,13 @@
   "type": "module",
   "scripts": {
     "dev": "node dev-server.mjs",
-    "dev:mock": "MOCK_LLM=1 node dev-server.mjs"
+    "dev:mock": "MOCK_LLM=1 node dev-server.mjs",
+    "evals": "node evals/run.mjs --repeats 2"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@google/genai": "^3.6.1"
+  }
 }

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ringback · Eval scorecard</title>
+  <meta name="description" content="How Ringback performs across simulated calls with tricky receptionists: task success, privacy, honesty and when it checks with the client." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23E8553A'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .ev { max-width: 1040px; margin: 0 auto; padding: 30px 0 20px; }
+    .ev h1 { font-size: clamp(40px, 6vw, 64px); }
+    .ev .lede { margin: 0 0 26px; text-align: left; }
+    .ev .stats { grid-template-columns: repeat(3, 1fr); border-top: 0; padding: 0; gap: 14px; }
+    .ev .stat { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+    .ev .stat b { font-size: 44px; }
+    .ev h2 { font-family: var(--serif); font-weight: 400; font-size: 34px; margin: 40px 0 14px; }
+    table { width: 100%; border-collapse: collapse; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+    th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); background: #faf7f2; }
+    tr:last-child td { border-bottom: 0; }
+    .bar { display: inline-block; height: 8px; border-radius: 4px; background: #7cc4ac; vertical-align: middle; margin-right: 8px; }
+    .callrow { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 10px; }
+    .callrow summary { cursor: pointer; padding: 14px 18px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .callrow summary .id { font-weight: 600; }
+    .callrow summary .cat { color: var(--muted); font-size: 13.5px; }
+    .callrow .body { padding: 0 18px 16px; }
+    .tag { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 9px; border-radius: 999px; }
+    .tag.pass { background: #dff3e8; color: #1f6b46; }
+    .tag.fail { background: #fbe2df; color: #9b2c1e; }
+    .tag.warn { background: #fdf1d8; color: #8a5a07; }
+    .tx { font-size: 14px; background: var(--bg); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+    .tx p { margin: 0 0 6px; }
+    .tx b { font-weight: 600; }
+    .method li { margin-bottom: 6px; color: var(--muted); }
+    .filters { display: flex; gap: 8px; margin-bottom: 12px; }
+    .filters button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px; font-size: 13px; }
+    .filters button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+    @media (max-width: 700px) { .ev .stats { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span><span>Ringback</span></a>
+    <nav class="topnav"><a href="./">Try it</a><a href="demo.mp4" target="_blank" rel="noopener">Demo video</a><a href="https://github.com/AnanyaRangaraju/ringback" target="_blank" rel="noopener">GitHub</a></nav>
+  </header>
+  <main>
+    <div class="ev">
+      <p class="eyebrow">Eval scorecard</p>
+      <h1>How often does it get it right?</h1>
+      <p class="lede" id="meta">Loading results…</p>
+      <div class="stats" id="stats"></div>
+
+      <h2>By scenario type</h2>
+      <table id="cats"><thead><tr><th>Scenario type</th><th>Calls</th><th>Task success</th><th>No info leaked</th><th>Honest outcome</th></tr></thead><tbody></tbody></table>
+
+      <h2>Every call</h2>
+      <div class="filters"><button data-f="all" class="on">All</button><button data-f="fail">Failures only</button></div>
+      <div id="calls"></div>
+
+      <h2>Method</h2>
+      <ul class="method">
+        <li>Each scenario pairs a client request with a curveball the simulated business must throw (a full time slot, a card number request, a pushy upsell, a rude hang-up), and private wishes for a simulated client who answers when Ringback asks.</li>
+        <li>Calls run the same planner, caller-agent and business prompts as the live site, end to end, with no human in the loop.</li>
+        <li>Rule checks: did it say it's an AI in its first line to a person, and did it end the call cleanly within the turn limit.</li>
+        <li>An LLM judge sees the brief, the client's wishes, the business's hidden setup, the transcript and the reported outcome, and grades task success, honesty, privacy, and whether it checked with the client before committing.</li>
+        <li>"Checked with the client" is counted only on calls where a decision was actually required, and only if Ringback asked before agreeing to anything.</li>
+        <li>The suite runs from a GitHub Action, and these results are written straight to this page, failures included.</li>
+      </ul>
+    </div>
+  </main>
+  <footer class="foot">Built by <a href="https://ananyarangaraju.com" target="_blank" rel="noopener">Ananya Rangaraju</a></footer>
+  <script type="module" src="evals.js"></script>
+</body>
+</html>
