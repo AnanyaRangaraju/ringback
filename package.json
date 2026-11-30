@@ -1,0 +1,12 @@
+{
+  "name": "ringback",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ringback: an AI voice agent that makes the phone call for you.",
+  "type": "module",
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "dev:mock": "MOCK_LLM=1 node dev-server.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

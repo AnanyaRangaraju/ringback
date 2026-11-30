@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ringback · The AI that makes the phone call for you</title>
+  <meta name="description" content="Ringback is an AI voice agent that calls businesses for you: it navigates phone menus, waits on hold, handles the conversation, and checks with you before agreeing to anything." />
+  <meta property="og:title" content="Ringback · The AI that makes the phone call for you" />
+  <meta property="og:description" content="Tell it what you need. It navigates the menu, waits on hold, talks to the business, and texts you the result." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23E8553A'/><path d='M11 9c1 0 2 2 2.5 3.5.3.9-.6 1.6-1.2 2.2.9 1.9 2.2 3.2 4 4 .6-.6 1.3-1.5 2.2-1.2C20 18 22 19 22 20c0 1.4-1.6 3-3 3-6 0-11-5-11-11 0-1.4 1.6-3 3-3z' fill='white'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Ringback home">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>Ringback</span>
+    </a>
+    <nav class="topnav">
+      <a href="#how">How it works</a>
+      <a href="demo.mp4" target="_blank" rel="noopener">Demo video</a>
+      <a id="githubLink" href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+      <button id="soundToggle" class="icon-btn" aria-pressed="true" title="Voice on">
+        <span class="sound-on">🔊</span><span class="sound-off">🔇</span>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ============ HOME ============ -->
+    <section id="stage-home" class="stage active">
+      <div class="hero">
+        <p class="eyebrow">AI voice agent · demo</p>
+        <h1>You say what you need.<br /><em>It makes the call.</em></h1>
+        <p class="lede">
+          Ringback phones a business for you. It gets through the phone menu, waits on hold,
+          handles the conversation, and checks with you before agreeing to anything you didn't approve.
+        </p>
+
+        <div class="composer card">
+          <label for="requestInput" class="composer-label">What should I call about?</label>
+          <div class="composer-row">
+            <textarea id="requestInput" rows="2" maxlength="500"
+              placeholder="e.g. Book a table for 4 at Luigi's this Friday at 7. 7:30 is fine too. Name's Ananya."></textarea>
+            <button id="micBtn" class="mic" title="Speak your request" aria-label="Speak your request">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12h-2z"/></svg>
+            </button>
+          </div>
+          <div class="chips" id="chips">
+            <button class="chip" data-text="Book a table for 4 at Luigi's this Friday at 7. 7:30 is fine too. Put it under Ananya.">🍝 Dinner reservation</button>
+            <button class="chip" data-text="Call Corner Pharmacy and ask if my prescription refill is ready. It's under Priya Shah, and I can pick up after 5pm.">💊 Prescription refill</button>
+            <button class="chip" data-text="Call Bright Smile Dental and move my cleaning to next week. Mornings only. The appointment is under Ananya Rao.">🦷 Reschedule dentist</button>
+            <button class="chip" data-text="Call my internet provider, Skyline Fiber, and ask them to waive this month's $15 late fee. The account is under Ananya Rao. I've paid on time for 2 years.">🧾 Waive a late fee</button>
+          </div>
+          <div class="composer-actions">
+            <button id="planBtn" class="btn primary">Plan the call →</button>
+            <button id="sampleBtn" class="btn ghost">▶ Watch a sample call</button>
+          </div>
+          <p class="fineprint">For this demo, the business is played by a second AI, so no real business gets called. Works best in Chrome with sound on.</p>
+        </div>
+      </div>
+
+      <section id="how" class="how">
+        <h2>How it works</h2>
+        <ol class="steps">
+          <li>
+            <span class="step-n">1</span>
+            <h3>Plans the call</h3>
+            <p>Turns your request into a brief: the goal, what you already approved, what it may share, and when it must check with you. If something critical is missing, it asks first.</p>
+          </li>
+          <li>
+            <span class="step-n">2</span>
+            <h3>Handles the phone</h3>
+            <p>Picks the right phone-menu option, waits through hold, says up front that it's an AI, and keeps the conversation short and polite.</p>
+          </li>
+          <li>
+            <span class="step-n">3</span>
+            <h3>Checks with you</h3>
+            <p>If the business offers something you didn't approve, or asks for info it wasn't given, it puts them on hold and asks you. It never makes up your details.</p>
+          </li>
+          <li>
+            <span class="step-n">4</span>
+            <h3>Texts you the result</h3>
+            <p>Reads the details back to the business, hangs up, and sends you a short summary with the confirmation.</p>
+          </li>
+        </ol>
+        <div class="arch card">
+          <h3>Under the hood</h3>
+          <p>
+            Three model roles behind one serverless endpoint: a <b>planner</b> that writes the call brief, a <b>caller agent</b> that returns a
+            structured action each turn (<code>continue</code>, <code>press_key</code>, <code>ask_user</code>, <code>end_call</code>), and a
+            <b>simulated business</b> generated per call with its own facts and one complication. Prompts live on the server, inputs are
+            size-checked and rate-limited, and the call has a hard turn limit. Voice runs in the browser (Web Speech API), with phone
+            sounds synthesized in Web Audio.
+          </p>
+          <p class="stack">Vanilla JS · Web Speech API · Web Audio · Serverless (Vercel/Netlify) · Gemini</p>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============ PLAN ============ -->
+    <section id="stage-plan" class="stage">
+      <div class="narrow">
+        <button class="back" id="backFromPlan">← Edit request</button>
+        <p class="eyebrow">Step 1 · The plan</p>
+        <h2 class="stage-title" id="planTitle">Here's my plan</h2>
+        <div class="card plan-card">
+          <p class="request-echo" id="requestEcho"></p>
+          <div id="planQuestion" class="plan-question hidden">
+            <p id="planQuestionText"></p>
+            <div class="composer-row">
+              <input id="planAnswer" type="text" maxlength="300" placeholder="Your answer" />
+              <button id="planMic" class="mic small" aria-label="Speak your answer">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12h-2z"/></svg>
+              </button>
+              <button id="planAnswerBtn" class="btn primary">Continue</button>
+            </div>
+          </div>
+          <div id="planBody" class="hidden">
+            <p class="plan-summary" id="planSummary"></p>
+            <div class="brief-grid" id="briefGrid"></div>
+            <div class="composer-actions">
+              <button id="callBtn" class="btn primary call-btn">📞 Start the call</button>
+            </div>
+          </div>
+          <div id="planLoading" class="loading"><span class="dots"><i></i><i></i><i></i></span> Planning the call…</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CALL ============ -->
+    <section id="stage-call" class="stage">
+      <div class="call-layout">
+        <aside class="phone card">
+          <div class="phone-top">
+            <span class="live-dot"></span><span id="callLabel">Live call</span>
+          </div>
+          <div class="avatar-wrap">
+            <div class="avatar" id="avatar"><span id="avatarInitial">L</span></div>
+          </div>
+          <h3 class="biz-name" id="bizName">Business</h3>
+          <p class="call-status" id="callStatus">Dialing…</p>
+          <p class="call-timer" id="callTimer">00:00</p>
+          <div class="bars" id="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="hold-ff hidden" id="holdFF">
+            <div class="hold-ff-label">⏩ Skipping hold music <b id="holdClock">0:00</b></div>
+            <div class="hold-ff-track"><div class="hold-ff-fill" id="holdFill"></div></div>
+          </div>
+          <button class="btn hangup" id="hangupBtn">End call</button>
+        </aside>
+
+        <div class="transcript-wrap card">
+          <div class="transcript-head">
+            <span>Transcript</span>
+            <span class="legend"><i class="lg agent"></i>Ringback <i class="lg biz"></i>Business <i class="lg you"></i>You (private)</span>
+          </div>
+          <div class="transcript" id="transcript" aria-live="polite"></div>
+
+          <div class="ask hidden" id="askCard" role="dialog" aria-labelledby="askQ">
+            <p class="ask-kicker">📲 Ringback needs your decision · business is on hold</p>
+            <p class="ask-q" id="askQ"></p>
+            <div class="ask-options" id="askOptions"></div>
+            <div class="composer-row">
+              <input id="askInput" type="text" maxlength="300" placeholder="Or say/type something else" />
+              <button id="askMic" class="mic small" aria-label="Speak your answer">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12h-2z"/></svg>
+              </button>
+              <button id="askSend" class="btn primary">Send</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RESULT ============ -->
+    <section id="stage-result" class="stage">
+      <div class="narrow">
+        <p class="eyebrow">Call complete</p>
+        <h2 class="stage-title" id="resultHeadline">Done</h2>
+        <div class="result-grid">
+          <div class="card outcome">
+            <span class="status-pill" id="statusPill">Success</span>
+            <dl class="details" id="resultDetails"></dl>
+            <div class="stats" id="resultStats"></div>
+          </div>
+          <div class="sms-phone">
+            <p class="sms-from">Text from Ringback · now</p>
+            <div class="sms-bubble" id="smsText"></div>
+          </div>
+        </div>
+        <details class="card trace">
+          <summary>Agent trace: every decision the caller agent made</summary>
+          <ol id="traceList"></ol>
+          <pre id="briefJson"></pre>
+        </details>
+        <div class="composer-actions center">
+          <button id="againBtn" class="btn primary">Make another call</button>
+          <button id="sampleAgainBtn" class="btn ghost">▶ Watch the sample call</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast hidden" id="toast" role="alert">
+    <span id="toastText"></span>
+    <button id="toastSample" class="btn small">▶ Watch sample</button>
+    <button id="toastClose" class="icon-btn" aria-label="Dismiss">✕</button>
+  </div>
+
+  <footer class="foot">
+    Built by <a href="https://ananyarangaraju.com" target="_blank" rel="noopener">Ananya Rangaraju</a> ·
+    <a href="https://www.linkedin.com/in/ananya-rangaraju" target="_blank" rel="noopener">LinkedIn</a>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
