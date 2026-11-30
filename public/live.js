@@ -327,20 +327,6 @@ export async function startLive(cfg, ui) {
   addEvent(`You're the receptionist at ${S.plan.brief.business_name || "the business"}. Pick up by saying hello, e.g. "${S.plan.brief.business_name || "Hi"}, how can I help?"`);
   $("bizInputRow").classList.remove("hidden");
 
-  if (!cfg.mock) {
-    try {
-      mic = await startMic((pcm, rms) => {
-        if (finished || micPaused) return;
-        if (rms > 0.02) lastVoiceAt = performance.now();
-        session.sendRealtimeInput({ audio: { data: b64FromBuffer(pcm), mimeType: "audio/pcm;rate=16000" } });
-      });
-      setStatus("Listening to you · say hello");
-    } catch {
-      setStatus("Mic blocked · type below to talk");
-      ui.toast("Microphone not available, so type your lines as the business instead.");
-    }
-  } else setStatus("Type below to talk (test mode)");
-
   // typed lines as the business
   const send = () => {
     const v = $("bizInput").value.trim();
@@ -357,6 +343,25 @@ export async function startLive(cfg, ui) {
   const onKey = (e) => e.key === "Enter" && send();
   $("bizSend").onclick = send;
   $("bizInput").onkeydown = onKey;
+
+  // Mic starts in the background, so typing works even while the browser asks for permission.
+  setStatus(cfg.mock ? "Type below to talk (test mode)" : "Allow the microphone, or type below");
+  if (!cfg.mock) {
+    startMic((pcm, rms) => {
+      if (finished || micPaused) return;
+      if (rms > 0.02) lastVoiceAt = performance.now();
+      session.sendRealtimeInput({ audio: { data: b64FromBuffer(pcm), mimeType: "audio/pcm;rate=16000" } });
+    })
+      .then((m) => {
+        if (finished) return m.stop();
+        mic = m;
+        if (!player.playing) setStatus("Listening to you · say hello");
+      })
+      .catch(() => {
+        setStatus("Mic not available · type below to talk");
+        ui.toast("Microphone not available, so type your lines as the business instead.");
+      });
+  }
 
   const limit = setTimeout(() => finish({ status: "partial", headline: "Demo time limit reached", details: [], sms: "Live demo calls are capped at a few minutes." }), (cfg.maxMinutes || 5) * 60 * 1000);
 
