@@ -48,6 +48,11 @@ function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
+function menuLine(o) {
+  const label = String(o.label || "").trim().replace(/[.,]+$/, "");
+  return /^(to|for|if)\b/i.test(label) ? `${label[0].toUpperCase()}${label.slice(1)}, press ${o.key}.` : `For ${label}, press ${o.key}.`;
+}
+
 // ---------- simulated client and judge ----------
 async function clientAnswer(policy, question, options) {
   const out = await callModel(
@@ -101,7 +106,7 @@ async function runCall(sc, n) {
   call.world = await opSetup({ brief: plan.brief, curveball: sc.curveball });
   const T = call.transcript;
   const ivr = call.world.ivr || {};
-  const menu = [ivr.greeting, ...(ivr.options || []).map((o) => `For ${o.label}, press ${o.key}.`)].filter(Boolean).join(" ");
+  const menu = [ivr.greeting, ...(ivr.options || []).map(menuLine)].filter(Boolean).join(" ");
   if (menu) T.push({ speaker: "ivr", text: menu });
 
   let needBusiness = !menu;

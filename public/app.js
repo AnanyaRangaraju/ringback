@@ -25,7 +25,7 @@ const S = {
   ended: false,
 };
 let soundOn = true;
-let ttsBroken = false; // after a TTS failure, fall back to browser voices for the session
+let ttsCooldownUntil = 0; // after a TTS failure, use browser voices for a short while, then try again
 
 // Hooks used only when recording the demo video (window.RB_REC is injected by the recorder).
 const REC = window.RB_REC || null;
@@ -162,14 +162,15 @@ async function prepareVoice(text, who) {
         const buf = await ctx().decodeAudioData(data);
         return { play: () => playBuffer(buf) };
       }
-    } else if (!ttsBroken) {
+    } else if (Date.now() > ttsCooldownUntil) {
       const r = await api("tts", { text, who });
       const buf = pcmToBuffer(r.audio, r.rate || 24000);
+      $("voiceNote").classList.add("hidden");
       return { play: () => playBuffer(buf) };
     }
   } catch (e) {
     if (S.mode !== "sample") {
-      ttsBroken = true;
+      ttsCooldownUntil = Date.now() + 20000;
       $("voiceNote").classList.remove("hidden");
     }
   }
@@ -296,6 +297,11 @@ async function api(op, payload) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw Object.assign(new Error(data.error || "Something went wrong."), { status: res.status });
   return data;
+}
+
+function menuLine(o) {
+  const label = String(o.label || "").trim().replace(/[.,]+$/, "");
+  return /^(to|for|if)\b/i.test(label) ? `${label[0].toUpperCase()}${label.slice(1)}, press ${o.key}.` : `For ${label}, press ${o.key}.`;
 }
 
 // ======================================================================
@@ -578,7 +584,7 @@ async function startCall() {
 
     // Automated menu
     const ivr = S.world.ivr || {};
-    const menu = [ivr.greeting, ...(ivr.options || []).map((o) => `For ${o.label}, press ${o.key}.`)].filter(Boolean).join(" ");
+    const menu = [ivr.greeting, ...(ivr.options || []).map(menuLine)].filter(Boolean).join(" ");
     let next;
     if (menu) {
       const v = prepareVoice(menu, "ivr");
